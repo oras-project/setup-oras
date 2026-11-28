@@ -17,6 +17,9 @@ on:
   release:
     types: [published]
 
+permissions:
+  contents: read
+
 concurrency:
   group: release-tags
   cancel-in-progress: false
@@ -36,32 +39,33 @@ jobs:
           git config user.name github-actions
           git config user.email github-actions@github.com
       - name: Tag and push new major and minor versions
-        run: | 
-          VERSION=${{ github.event.release.tag_name }}
-          MAJOR=$(echo ${VERSION} | cut -d '.' -f 1)
-          MINOR=${MAJOR}.$(echo ${VERSION} | cut -d '.' -f 2)
-          if [ -z ${VERSION} ]
+        env:
+          VERSION: ${{ github.event.release.tag_name }}
+        run: |
+          MAJOR=$(echo "$VERSION" | cut -d '.' -f 1)
+          MINOR="$MAJOR.$(echo "$VERSION" | cut -d '.' -f 2)"
+          if [ -z "$VERSION" ]
           then
             echo "released tag cannot be empty"
             exit 1
           else
-            echo "released tag is ${VERSION}"
+            echo "released tag is $VERSION"
           fi
-          if [ -z ${MAJOR} ]
+          if [ -z "$MAJOR" ]
           then
             echo "major tag cannot be empty"
             exit 1
           else
-            echo "major tag is ${MAJOR}"
+            echo "major tag is $MAJOR"
           fi
-          if [ -z ${MINOR} ]
+          if [ -z "$MINOR" ]
           then
             echo "minor tag cannot be empty"
             exit 1
           else
-            echo "minor tag is ${MINOR}"
+            echo "minor tag is $MINOR"
           fi
-          git tag -f ${MAJOR} ${VERSION}
-          git tag -f ${MINOR} ${VERSION}
-          git push origin ${MAJOR} --force
-          git push origin ${MINOR} --force
+          git tag -f "$MAJOR" "$VERSION"
+          git tag -f "$MINOR" "$VERSION"
+          git push origin "$MAJOR" --force
+          git push origin "$MINOR" --force

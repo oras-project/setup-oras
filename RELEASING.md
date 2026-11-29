@@ -41,6 +41,15 @@ checked on every run, so if it falls behind (for example after a hand edit),
 the workflow opens a PR that only bumps the default. Check its checksums against
 the upstream ORAS release and confirm CI passes before merging.
 
+The workflow runs in two jobs. `update` runs `npm ci`, the update script and
+the build with a read-only token, and hands its changes on as a patch. `pr`
+applies the patch and opens the PR as `oras-project-release-bot[bot]` with a
+token from the `release` Environment (see [GitHub App](#github-app)). PRs
+opened with that token start CI on their own, unlike PRs opened with
+`GITHUB_TOKEN`, and their commits are created through the API, so they are
+signed and Verified. The `release` Environment only deploys from `main`, so a
+manual run from any other branch stops before the PR is opened.
+
 After both `Tests` and `Check dist/` pass on `main`, the
 [auto-release workflow](.github/workflows/auto-release.yml) compares
 `releases.json` with the latest action release. If new CLI version keys were
@@ -77,6 +86,20 @@ rm tag_deploy_key tag_deploy_key.pub
 
 If the key is missing, the release is still published but the tag move fails.
 Restore the key, then rerun the auto-release workflow with the release commit.
+
+## GitHub App
+
+The update workflow opens its PRs with the org-owned GitHub App
+`oras-project-release-bot`, which oras and oras-go use for their releases too.
+Here it is only used for the token that pushes `automated/update-releases` and
+opens the PR (`contents: write`, `pull-requests: write`); it has no
+`workflows` permission and is deliberately not a bypass actor on
+`release-tags`, so it cannot move release tags.
+
+The `RELEASE_APP_ID` variable and the `RELEASE_APP_KEY` secret live only in
+the `release` Environment, whose deployment branches are limited to `main`.
+The key does not expire. An org owner rotates it in the App settings and then
+updates `RELEASE_APP_KEY`.
 
 ## Manual minor and major releases
 

@@ -96,8 +96,9 @@ opens the PR (`contents: write`, `pull-requests: write`); it has no
 `workflows` permission and is deliberately not a bypass actor on
 `release-tags`, so it cannot move release tags.
 
-The `RELEASE_APP_ID` variable and the `RELEASE_APP_KEY` secret live only in
-the `release` Environment, whose deployment branches are limited to `main`.
+The `RELEASE_APP_CLIENT_ID` variable and the `RELEASE_APP_KEY` secret live
+only in the `release` Environment, whose deployment branches are limited to
+`main`.
 The key does not expire. An org owner rotates it in the App settings and then
 updates `RELEASE_APP_KEY`.
 

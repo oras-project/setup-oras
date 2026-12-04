@@ -37,7 +37,7 @@ jobs:
         with:
           mode: check
           config: .github/licenserc.yml
+      # The header step above installs license-eye. Its dependency action is
+      # not used because it calls actions/setup-go without a commit SHA.
       - name: Check dependencies license
-        uses: apache/skywalking-eyes/dependency@a196742f472feaffafea537ce5a2a4c3c53a8de4 # v0.9.0
-        with:
-          config: .github/licenserc.yml
+        run: license-eye -v info -c .github/licenserc.yml dependency check

@@ -35229,6 +35229,9 @@ function debug(message) {
 function error(message, properties = {}) {
   issueCommand("error", toCommandProperties(properties), message instanceof Error ? message.toString() : message);
 }
+function warning(message, properties = {}) {
+  issueCommand("warning", toCommandProperties(properties), message instanceof Error ? message.toString() : message);
+}
 function info(message) {
   process.stdout.write(message + os5.EOL);
 }
@@ -36543,8 +36546,13 @@ async function setup() {
     const extract = download_url.endsWith(".zip") ? extractZip : extractTar;
     const pathToCLI = await extract(pathToTarball);
     if (useToolCache) {
-      const cachedPath = await cacheDir(pathToCLI, TOOL_NAME, version, cacheArch);
-      addPath(cachedPath);
+      try {
+        const cachedPath = await cacheDir(pathToCLI, TOOL_NAME, version, cacheArch);
+        addPath(cachedPath);
+      } catch (e) {
+        warning(`failed to cache ORAS CLI, using the extracted copy: ${e}`);
+        addPath(pathToCLI);
+      }
     } else {
       addPath(pathToCLI);
     }

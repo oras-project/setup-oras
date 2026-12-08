@@ -65,8 +65,13 @@ async function setup(): Promise<void> {
 
     // add oras to PATH, caching official releases for later jobs
     if (useToolCache) {
-      const cachedPath = await tc.cacheDir(pathToCLI, TOOL_NAME, version, cacheArch);
-      core.addPath(cachedPath);
+      try {
+        const cachedPath = await tc.cacheDir(pathToCLI, TOOL_NAME, version, cacheArch);
+        core.addPath(cachedPath);
+      } catch (e) {
+        core.warning(`failed to cache ORAS CLI, using the extracted copy: ${e}`);
+        core.addPath(pathToCLI);
+      }
     } else {
       core.addPath(pathToCLI);
     }

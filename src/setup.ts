@@ -33,8 +33,8 @@ async function setup(): Promise<void> {
 
     const info = getReleaseInfo(version, url, checksum);
 
-    // skip tool cache for custom builds
-    const useToolCache = !(url && checksum);
+    // skip the tool cache for custom builds, and when the runner has no tool cache directory
+    const useToolCache = !(url && checksum) && !!process.env.RUNNER_TOOL_CACHE;
 
     const cacheArch = os.arch();
     if (useToolCache) {

@@ -36519,7 +36519,7 @@ async function setup() {
       setSecret(token);
     }
     const info2 = getReleaseInfo(version, url, checksum);
-    const useToolCache = !(url && checksum);
+    const useToolCache = !(url && checksum) && !!process.env.RUNNER_TOOL_CACHE;
     const cacheArch = os8.arch();
     if (useToolCache) {
       const cached = find(TOOL_NAME, version, cacheArch);

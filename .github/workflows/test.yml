@@ -94,6 +94,12 @@ jobs:
         read -ra ORAS_VERSION_INSTALLED <<<$(oras version)
         [ "${ORAS_VERSION_INSTALLED[1]}" == "$ORAS_VERSION_EXPECTED" ]
 
+    - name: Verify ORAS CLI is in the tool cache
+      env:
+        ORAS_VERSION_EXPECTED: ${{ matrix.version }}
+      run: |
+        ls "$RUNNER_TOOL_CACHE/oras/$ORAS_VERSION_EXPECTED"/*.complete
+
   create-test-variables:
     runs-on: ubuntu-latest
     outputs:

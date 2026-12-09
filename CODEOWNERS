@@ -1,2 +1,3 @@
-# Derived from OWNERS.md
-* @shizhMSFT @wangxiaoxuan273 @TerryHowe
+# Code owners are the members of the @oras-project/setup-oras-maintainers team.
+# Keep the team membership in sync with OWNERS.md and MAINTAINERS.md.
+* @oras-project/setup-oras-maintainers

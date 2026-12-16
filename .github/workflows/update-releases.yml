@@ -31,6 +31,7 @@ jobs:
   # Environment and a read-only token. The result is handed to the pr job as a
   # patch, which keeps the release App key out of this job.
   update:
+    if: github.repository == 'oras-project/setup-oras'
     runs-on: ubuntu-latest
     permissions:
       contents: read

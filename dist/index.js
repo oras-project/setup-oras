@@ -36430,6 +36430,64 @@ var releases_default = {
         url: "https://github.com/oras-project/oras/releases/download/v1.4.0/oras_1.4.0_windows_arm64.zip"
       }
     }
+  },
+  "1.5.0": {
+    darwin: {
+      amd64: {
+        checksum: "4a3b4f6840243bdcc0b7ec6680daf55fbfa5b925182255901fc5175d65fda2f2",
+        url: "https://github.com/oras-project/oras/releases/download/v1.5.0/oras_1.5.0_darwin_amd64.tar.gz"
+      },
+      arm64: {
+        checksum: "a863b01fcd45366c9eb203a4a3665675d23201ea50c86c180cfcd66c25d00360",
+        url: "https://github.com/oras-project/oras/releases/download/v1.5.0/oras_1.5.0_darwin_arm64.tar.gz"
+      }
+    },
+    freebsd: {
+      amd64: {
+        checksum: "1f9206e2e1037cb5826259024b335d8f06e4eef0a5059c76721d7fc7c47a3660",
+        url: "https://github.com/oras-project/oras/releases/download/v1.5.0/oras_1.5.0_freebsd_amd64.tar.gz"
+      }
+    },
+    linux: {
+      amd64: {
+        checksum: "a3f9600ede822fa0eacc1160cb27243c1253f62cf2ddada7bebe203c551e6bb6",
+        url: "https://github.com/oras-project/oras/releases/download/v1.5.0/oras_1.5.0_linux_amd64.tar.gz"
+      },
+      arm64: {
+        checksum: "26a0cc897d9237b828c997b767d096798cdb46184183e20765d623edaf3eba95",
+        url: "https://github.com/oras-project/oras/releases/download/v1.5.0/oras_1.5.0_linux_arm64.tar.gz"
+      },
+      armv7: {
+        checksum: "f01268980d4cfc6b932272479a7c4c1b956ad29e6484bf3e7bdf0c244912e8ad",
+        url: "https://github.com/oras-project/oras/releases/download/v1.5.0/oras_1.5.0_linux_armv7.tar.gz"
+      },
+      loong64: {
+        checksum: "af5179399e3a1a1091383e1b9827f02214d1a35ebcb70328a2393216a7d2bcef",
+        url: "https://github.com/oras-project/oras/releases/download/v1.5.0/oras_1.5.0_linux_loong64.tar.gz"
+      },
+      ppc64le: {
+        checksum: "0b94c2357610b1b2817b26ad400b696df4a1d9556dd1c30ea1dc0123b4fe835f",
+        url: "https://github.com/oras-project/oras/releases/download/v1.5.0/oras_1.5.0_linux_ppc64le.tar.gz"
+      },
+      riscv64: {
+        checksum: "05a3fc4d9f67306ee48637bd512a59245e270308368ffd58c0b8316e3eda9ec5",
+        url: "https://github.com/oras-project/oras/releases/download/v1.5.0/oras_1.5.0_linux_riscv64.tar.gz"
+      },
+      s390x: {
+        checksum: "5f61a7681efdf5972596a7feb92e54ae6d6aedff84f91aaa2be0a9b32942e843",
+        url: "https://github.com/oras-project/oras/releases/download/v1.5.0/oras_1.5.0_linux_s390x.tar.gz"
+      }
+    },
+    windows: {
+      amd64: {
+        checksum: "251dd31946534b14b771f965ec96ebe6547e8e07d85a232754ce3ff9e966a643",
+        url: "https://github.com/oras-project/oras/releases/download/v1.5.0/oras_1.5.0_windows_amd64.zip"
+      },
+      arm64: {
+        checksum: "17016bbb6865f43893140a56d12e377862fb4d116a23e8d375e9f7a2ab507a76",
+        url: "https://github.com/oras-project/oras/releases/download/v1.5.0/oras_1.5.0_windows_arm64.zip"
+      }
+    }
   }
 };
 

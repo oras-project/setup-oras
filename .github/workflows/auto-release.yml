@@ -103,6 +103,23 @@ jobs:
             patch=${latest##*.}
             tag="${latest%.*}.$((patch + 1))"
           fi
+          # action.yml has more than one `default:` key, so read the input with yq.
+          default_version() {
+            local version
+            version=$(git show "$1:action.yml" | yq '.inputs.version.default')
+            if ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+              echo "Invalid default ORAS CLI version in $1:action.yml: $version" >&2
+              return 1
+            fi
+            printf '%s\n' "$version"
+          }
+          old_default=$(default_version "$base")
+          new_default=$(default_version "$sha")
+          if [ "$old_default" != "$new_default" ]; then
+            echo "Default ORAS CLI version changed since $base: $old_default → $new_default"
+          else
+            echo "Default ORAS CLI version unchanged since $base: $new_default"
+          fi
           added=$(jq -r -s '
             ((.[1] | keys) - (.[0] | keys)) as $versions |
             if all($versions[]; test("^[0-9]+\\.[0-9]+\\.[0-9]+$"))
@@ -119,6 +136,8 @@ jobs:
           echo "minor=${tag%.*}" >> "$GITHUB_OUTPUT"
           echo "base=$base" >> "$GITHUB_OUTPUT"
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "old_default=$old_default" >> "$GITHUB_OUTPUT"
+          echo "new_default=$new_default" >> "$GITHUB_OUTPUT"
 
       - name: Publish release and move floating tags
         if: steps.detect.outputs.added != ''
@@ -130,12 +149,20 @@ jobs:
           BASE: ${{ steps.detect.outputs.base }}
           SHA: ${{ steps.detect.outputs.sha }}
           ADDED: ${{ steps.detect.outputs.added }}
+          OLD_DEFAULT: ${{ steps.detect.outputs.old_default }}
+          NEW_DEFAULT: ${{ steps.detect.outputs.new_default }}
         run: |
           set -euo pipefail
+          notes=$(printf '## Highlights\n\n- Support ORAS CLI version(s): %s' "$ADDED")
+          if [ "$OLD_DEFAULT" != "$NEW_DEFAULT" ]; then
+            notes+=$(printf '\n- Default ORAS CLI version: %s → %s' "$OLD_DEFAULT" "$NEW_DEFAULT")
+          fi
+          # End the highlights with a blank line before the generated notes.
+          notes+=$'\n\n'
           if ! gh release view "$TAG" >/dev/null 2>&1; then
             gh release create "$TAG" --target "$SHA" --title "$TAG" \
               --generate-notes --notes-start-tag "$BASE" \
-              --notes "$(printf '## Highlights\n\n- Support ORAS CLI version(s): %s' "$ADDED")"
+              --notes "$notes"
           fi
           git tag -f "$MAJOR" "$SHA"
           git tag -f "$MINOR" "$SHA"

@@ -67,26 +67,33 @@ jobs:
   test-basic-setup:
     name: Test Setup ORAS CLI
     runs-on: ${{ matrix.os }}
+    needs: create-test-variables
+    env:
+      ORAS_VERSION_EXPECTED: ${{ matrix.version == 'default' && needs.create-test-variables.outputs.default-version || matrix.version }}
     strategy:
       matrix:
         os: [macos-latest, windows-latest, ubuntu-latest]
+        # 'default' sets up ORAS without a version input, because an empty
+        # input would override the default in action.yml.
         version:
+          - default
           - 1.3.0
-          - 1.3.1
-          - 1.3.6
       fail-fast: true
     steps:
     - name: Checkout
       uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+    - name: Setup ORAS with the default version
+      if: matrix.version == 'default'
+      uses: ./
+
     - name: Setup ORAS v${{ matrix.version }}
+      if: matrix.version != 'default'
       uses: ./
       with:
         version: ${{ matrix.version }}
 
     - name: Verify ORAS version installed
-      env:
-        ORAS_VERSION_EXPECTED: ${{ matrix.version }}
       run: |
         echo ---
         oras version
@@ -95,8 +102,6 @@ jobs:
         [ "${ORAS_VERSION_INSTALLED[1]}" == "$ORAS_VERSION_EXPECTED" ]
 
     - name: Verify ORAS CLI is in the tool cache
-      env:
-        ORAS_VERSION_EXPECTED: ${{ matrix.version }}
       run: |
         ls "$RUNNER_TOOL_CACHE/oras/$ORAS_VERSION_EXPECTED"/*.complete
 
@@ -105,6 +110,7 @@ jobs:
     outputs:
       url: ${{ steps.get-checksum-url.outputs.URL }}
       checksum: ${{ steps.get-checksum-url.outputs.CHECKSUM }}
+      default-version: ${{ steps.get-default-version.outputs.DEFAULT_VERSION }}
     steps:
       - id: checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -113,6 +119,9 @@ jobs:
           RELEASE=$(jq -r 'keys_unsorted[0] as $k | .[$k].linux.amd64' src/lib/data/releases.json)
           echo "CHECKSUM=$(echo $RELEASE | jq -r '.checksum')" >> "$GITHUB_OUTPUT"
           echo "URL=$(echo $RELEASE | jq -r '.url')" >> "$GITHUB_OUTPUT"
+      # action.yml has more than one `default:` key, so read the input with yq.
+      - id: get-default-version
+        run: echo "DEFAULT_VERSION=$(yq '.inputs.version.default' action.yml)" >> "$GITHUB_OUTPUT"
 
   test-custom-url:
     name: Test Setup using URL

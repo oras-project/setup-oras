@@ -36540,8 +36540,8 @@ function mapArch() {
       return "amd64";
     case "arm64":
       return "arm64";
-    case "arm64":
-      return "arm64";
+    case "loong64":
+      return "loong64";
     case "ppc64":
       return "ppc64le";
     case "riscv64":

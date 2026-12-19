@@ -22,6 +22,25 @@ Contributors must sign off their commits using the
 git commit -s
 ```
 
+Branch protection on `main` also requires signed commits, so every commit
+must carry a verified GPG or SSH signature as well as the sign-off:
+
+```bash
+git commit -S -s
+```
+
+To use SSH signing, add the key on GitHub at
+<https://github.com/settings/ssh/new> with **Key type: Signing Key**.
+A key registered only as an authentication key is not used to verify
+signatures, even if it is the same key, and the commit shows as unverified.
+
+To sign an existing commit, amend it and force-push:
+
+```bash
+git commit --amend --no-edit -S -s
+git push --force-with-lease
+```
+
 ## Development
 
 ```bash

@@ -36492,7 +36492,7 @@ var releases_default = {
 };
 
 // src/lib/release.ts
-function getReleaseInfo(version, url, checksum) {
+function getReleaseInfo(version, url, checksum, platform3 = os7.platform(), arch5 = os7.arch()) {
   if (url && checksum) {
     return {
       checksum,
@@ -36507,19 +36507,17 @@ function getReleaseInfo(version, url, checksum) {
   }
   const releases = releases_default;
   if (!(version in releases)) {
-    console.log(`official ORAS CLI releases does not contain version ${version}`);
     throw new Error(`official ORAS CLI releases does not contain version ${version}`);
   }
-  const platform3 = mapPlatform();
-  const arch5 = mapArch();
-  const download = releases[version][platform3][arch5];
+  const orasPlatform = mapPlatform(platform3);
+  const orasArch = mapArch(arch5);
+  const download = releases[version][orasPlatform]?.[orasArch];
   if (!download) {
-    throw new Error(`official ORAS CLI releases does not contain version ${version}, platform ${platform3}, arch ${arch5} is not supported`);
+    throw new Error(`official ORAS CLI releases does not contain version ${version}, platform ${orasPlatform}, arch ${orasArch} is not supported`);
   }
   return download;
 }
-function mapPlatform() {
-  const platform3 = os7.platform();
+function mapPlatform(platform3 = os7.platform()) {
   switch (platform3) {
     case "linux":
       return "linux";
@@ -36533,8 +36531,7 @@ function mapPlatform() {
       throw new Error(`unsupported platform: ${platform3}`);
   }
 }
-function mapArch() {
-  const architecture = os7.arch();
+function mapArch(architecture = os7.arch()) {
   switch (architecture) {
     case "x64":
       return "amd64";

@@ -4,7 +4,8 @@
   "description": "Set up your GitHub Actions workflow with a specific version of ORAS",
   "scripts": {
     "build": "esbuild src/setup.ts --bundle --platform=node --format=cjs --target=node24 --metafile=dist/meta.json --outfile=dist/index.js && node scripts/generate-licenses.js dist/meta.json dist/licenses.txt && rm dist/meta.json",
-    "test": "node --test \".github/scripts/lib/*.test.mjs\""
+    "build:test": "esbuild \"src/lib/*.test.ts\" --bundle --platform=node --format=cjs --target=node24 --outdir=.test-build --out-extension:.js=.cjs --log-level=warning",
+    "test": "npm run build:test && node --test \".github/scripts/lib/*.test.mjs\" \".test-build/*.test.cjs\""
   },
   "repository": {
     "type": "git",

@@ -26,8 +26,10 @@ interface releases {
     }
 }
 
-// Get release info of a certain verion of ORAS CLI
-export function getReleaseInfo(version: string, url: string, checksum: string) {
+// Get release info of a certain verion of ORAS CLI.
+// platform and arch are Node.js os.platform() and os.arch() values; they
+// default to the runner's and can be passed in for tests.
+export function getReleaseInfo(version: string, url: string, checksum: string, platform: string = os.platform(), arch: string = os.arch()) {
     if (url && checksum) {
         // if customized ORAS CLI link and checksum are provided, version is ignored
         return {
@@ -47,23 +49,21 @@ export function getReleaseInfo(version: string, url: string, checksum: string) {
     // get the official release
     const releases = releaseJson as releases;
     if (!(version in releases)) {
-        console.log(`official ORAS CLI releases does not contain version ${version}`)
         throw new Error(`official ORAS CLI releases does not contain version ${version}`);
     }
 
-    const platform = mapPlatform();
-    const arch = mapArch();
-    const download = releases[version][platform][arch];
+    const orasPlatform = mapPlatform(platform);
+    const orasArch = mapArch(arch);
+    const download = releases[version][orasPlatform]?.[orasArch];
     if (!download) {
-        throw new Error(`official ORAS CLI releases does not contain version ${version}, platform ${platform}, arch ${arch} is not supported`);
+        throw new Error(`official ORAS CLI releases does not contain version ${version}, platform ${orasPlatform}, arch ${orasArch} is not supported`);
     }
     return download;
 }
 
 
-// getPlatform maps os.platform() to ORAS supported platforms.
-export function mapPlatform(): string {
-    const platform: string = os.platform();
+// mapPlatform maps a Node.js os.platform() value to ORAS supported platforms.
+export function mapPlatform(platform: string = os.platform()): string {
     switch (platform) {
         case 'linux':
             return 'linux';
@@ -78,9 +78,8 @@ export function mapPlatform(): string {
     }
 }
 
-// mapArch maps os.arch() to ORAS supported architectures.
-export function mapArch(): string {
-    const architecture: string = os.arch();
+// mapArch maps a Node.js os.arch() value to ORAS supported architectures.
+export function mapArch(architecture: string = os.arch()): string {
     switch (architecture) {
         case 'x64':
             return 'amd64';

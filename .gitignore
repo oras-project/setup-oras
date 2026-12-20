@@ -116,3 +116,6 @@ typings/
 
 # TernJS port file
 .tern-port
+
+# Unit test bundles built by `npm run build:test`
+.test-build/
